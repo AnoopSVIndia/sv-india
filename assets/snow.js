@@ -59,7 +59,7 @@
     c.setAttribute('aria-hidden', 'true');
     c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;';
     document.body.appendChild(c);
-    var ctx = c.getContext('2d'), W, H, dpr, flakes = [], running = true;
+    var ctx = c.getContext('2d'), W, H, dpr, flakes = [], rafId = 0, last = 0;
 
     function size() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -77,16 +77,20 @@
         sw: Math.random() * 0.012 + 0.004, o: Math.random() * 0.35 + 0.65,
         star: Math.random() < 0.22, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.02 };
     }
-    function frame() {
-      if (!running) return;
+    // One loop only. Movement is scaled by real elapsed time (dt = 1 at 60 fps),
+    // so the speed is the same on any screen and after switching tabs.
+    function frame(now) {
+      rafId = 0;
+      var dt = last ? Math.min((now - last) / (1000 / 60), 3) : 1;
+      last = now;
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
-        f.sway += f.sw; f.y += f.vy; f.x += Math.sin(f.sway) * 0.5;
+        f.sway += f.sw * dt; f.y += f.vy * dt; f.x += Math.sin(f.sway) * 0.5 * dt;
         if (f.y > H + 10) { flakes[i] = make(false); continue; }
         if (f.x > W + 10) f.x = -10; else if (f.x < -10) f.x = W + 10;
         if (f.star) { // six-armed snowflake
-          f.rot += f.vr; var L = f.r * 3.2;
+          f.rot += f.vr * dt; var L = f.r * 3.2;
           ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
           ctx.strokeStyle = 'rgba(150,190,235,' + f.o + ')'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
           ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = 3;
@@ -105,15 +109,14 @@
           ctx.fill();
         }
       }
-      requestAnimationFrame(frame);
+      rafId = requestAnimationFrame(frame);
     }
+    function play() { if (!rafId) { last = 0; rafId = requestAnimationFrame(frame); } }
+    function pause() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
     size();
     window.addEventListener('resize', size);
-    document.addEventListener('visibilitychange', function () {
-      var vis = !document.hidden;
-      if (vis && !running) { running = true; requestAnimationFrame(frame); } else if (!vis) running = false;
-    });
-    requestAnimationFrame(frame);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else play(); });
+    play();
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
