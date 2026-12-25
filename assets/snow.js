@@ -36,7 +36,7 @@
   var css = document.createElement('style');
   // sizes are in "em" of the logo height, set from the image height below
   css.textContent = '.sv-santa-hat{position:absolute;pointer-events:none;z-index:2;line-height:0;' +
-    'width:.74em;height:.62em;left:-.03em;top:-.43em;transform:rotate(14deg) scaleX(-1);transform-origin:50% 80%;' +
+    'width:.56em;height:.467em;left:.103em;top:-.45em;transform:rotate(8deg) scaleX(-1);transform-origin:56.7% 90%;' +
     'filter:drop-shadow(0 1px 1px rgba(29,24,75,.25));}' +
     '.sv-santa-hat svg{width:100%;height:100%;display:block;}';
   document.head.appendChild(css);
